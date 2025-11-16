@@ -35,6 +35,7 @@ namespace stefanfrings {
 */
 
 class DECLSPEC HttpRequest {
+    Q_OBJECT
     Q_DISABLE_COPY(HttpRequest)
     friend class HttpSessionStore;
 

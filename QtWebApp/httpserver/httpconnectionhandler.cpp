@@ -52,8 +52,15 @@ void HttpConnectionHandler::thread_done()
 
 HttpConnectionHandler::~HttpConnectionHandler()
 {
-    thread->quit();
-    thread->wait();
+    // Graceful thread shutdown with timeout
+    if (thread->isRunning()) {
+        thread->quit();
+        if (!thread->wait(5000)) { // Wait up to 5 seconds
+            qWarning("HttpConnectionHandler (%p): Thread did not finish gracefully, terminating", static_cast<void*>(this));
+            thread->terminate();
+            thread->wait(1000); // Give 1 second for termination
+        }
+    }
     thread->deleteLater();
     qDebug("HttpConnectionHandler (%p): destroyed", static_cast<void*>(this));
 }
@@ -65,7 +72,7 @@ void HttpConnectionHandler::createSocket()
     #ifndef QT_NO_SSL
         if (sslConfiguration)
         {
-            QSslSocket* sslSocket=new QSslSocket();
+            QSslSocket* sslSocket=new QSslSocket(this);
             sslSocket->setSslConfiguration(*sslConfiguration);
             socket=sslSocket;
             qDebug("HttpConnectionHandler (%p): SSL is enabled", static_cast<void*>(this));
@@ -73,7 +80,7 @@ void HttpConnectionHandler::createSocket()
         }
     #endif
     // else create an instance of QTcpSocket
-    socket=new QTcpSocket();
+    socket=new QTcpSocket(this);
 }
 
 

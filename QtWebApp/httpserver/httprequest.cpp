@@ -577,3 +577,5 @@ const QHostAddress& HttpRequest::getPeerAddress() const
     return peerAddress;
 }
 
+#include "httprequest.moc"
+
